@@ -26,7 +26,13 @@ export const Route = createFileRoute("/api/obj/book")({
       POST: async ({ request }) => {
         const headers = new Headers({ "Cache-Control": "private, no-store" });
         try {
-          if (request.headers.get("origin") !== new URL(request.url).origin)
+          const appUrl =
+            process.env.NODE_ENV === "production"
+              ? process.env.APP_BASE_URL
+              : request.url;
+          if (
+            !appUrl || request.headers.get("origin") !== new URL(appUrl).origin
+          )
             return Response.json(
               { error: "Invalid request origin" },
               { status: 403, headers },
