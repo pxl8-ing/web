@@ -4,6 +4,11 @@ This site has one book. Open `/b/book/w` and sign in using `BOOK_AUTHOR_KEY`
 (or the existing `EL_KEY` / `TS_KEY` when no dedicated key is configured).
 The author session lasts twelve hours. Reader purchases never grant editing access.
 
+The production web service can load a dedicated `BOOK_AUTHOR_KEY` from
+`.env.book-author` next to `production.yml` on the server. Keep that file readable
+only by the deployment user. Deploys refresh `.env` and load the author key
+from `.env.book-author` when present.
+
 ## Writing
 
 Set the book title, URL name, author, introduction, and optional USD price in the
