@@ -1,6 +1,6 @@
 # Writing and selling the book
 
-This site has one book. Open `/b/book/write` and sign in using `BOOK_AUTHOR_KEY`
+This site has one book. Open `/b/book/w` and sign in using `BOOK_AUTHOR_KEY`
 (or the existing `EL_KEY` / `TS_KEY` when no dedicated key is configured).
 The author session lasts twelve hours. Reader purchases never grant editing access.
 

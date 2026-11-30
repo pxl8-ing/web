@@ -2,7 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import type { z } from "zod/v4";
 import type { bookDraftSchema } from "@/lib/book.schema";
 import type { bookPage } from "@/lib/bookPage.server";
-import { bookPath, bookChapterPath, bookAuthorPath } from "@/lib/book";
+import {
+  bookPath,
+  bookChapterPath,
+  bookAuthorPath,
+  bookAuthorSection,
+} from "@/lib/book";
 type Page = NonNullable<Awaited<ReturnType<typeof bookPage>>>;
 type Correction = {
   original: string;
@@ -48,7 +53,7 @@ export function BookApp({ page, section }: { page: Page; section: string }) {
     corrections: Correction[];
   } | null>(null);
   const draftRef = useRef(draft);
-  const writing = section === "write";
+  const writing = section === bookAuthorSection;
   const signing = section === "sign-in";
   const returning = section === "checkout/return";
   async function run(action: () => Promise<void>) {
@@ -422,7 +427,7 @@ export function BookApp({ page, section }: { page: Page; section: string }) {
                       <p key={c.id} className="my-3">
                         <a
                           className="underline"
-                          href={`${home}/write?draft=${c.id}`}
+                          href={bookAuthorPath(book.slug, c.id)}
                         >
                           {c.position}. {c.title}
                         </a>{" "}
@@ -441,7 +446,7 @@ export function BookApp({ page, section }: { page: Page; section: string }) {
                             slug,
                           });
                           window.location.assign(
-                            `${home}/write?draft=${result.chapterId}`,
+                            bookAuthorPath(book.slug, result.chapterId),
                           );
                         });
                       }}

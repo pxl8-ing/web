@@ -46,12 +46,21 @@ try {
   const settings = await db`SELECT slug FROM book_settings`;
   const book = settings[0].slug;
   const chapterPath = `/b/${book}/c${slug}/`;
+  const authorPath = `/b/${book}/w`;
+  const draftPath = `${authorPath}?draft=${chapterId}`;
   const rows = await db`SELECT topic_id FROM chapters WHERE id=${chapterId}`;
   topicId = rows[0].topic_id;
-  const authorPage = await fetch(
-    `${origin}${bookAuthorPath(book)}?draft=${chapterId}`,
-    { headers: { Cookie: cookie } },
+  assert(bookAuthorPath(book, chapterId) === draftPath, "canonical draft URL");
+  const authorIndex = await fetch(origin + authorPath, {
+    headers: { Cookie: cookie },
+  });
+  assert(
+    authorIndex.ok && (await authorIndex.text()).includes(`href="${draftPath}"`),
+    "author workspace links to the draft",
   );
+  const authorPage = await fetch(origin + draftPath, {
+    headers: { Cookie: cookie },
+  });
   assert(
     authorPage.ok,
     `author draft page ${authorPage.status}: ${(await authorPage.text()).slice(-2500)}`,
@@ -104,6 +113,9 @@ try {
   for (const [oldPath, newPath] of [
     [`/${book}/c/${slug}`, chapterPath],
     [`/c/${slug}`, chapterPath],
+    [`/b/${book}/write?draft=${chapterId}`, draftPath],
+    [`/${book}/write?draft=${chapterId}`, draftPath],
+    [`/${book}/w?draft=${chapterId}`, draftPath],
     [`/${book}/sign-in?token=smoke`, `${bookPath(book)}/sign-in?token=smoke`],
     [
       `/${book}/checkout/return?session_id=smoke`,

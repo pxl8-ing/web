@@ -1,6 +1,11 @@
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { BookApp } from "@/components/BookApp";
-import { bookChapterPath, bookPath, bookSections } from "@/lib/book";
+import {
+  bookAuthorSection,
+  bookChapterPath,
+  bookPath,
+  bookSections,
+} from "@/lib/book";
 import { loadBookPage } from "@/lib/bookPage.functions";
 
 export const Route = createFileRoute("/b/$book/$")({
@@ -12,7 +17,9 @@ export const Route = createFileRoute("/b/$book/$")({
   }),
   loaderDeps: ({ search }) => ({ draft: search.draft }),
   loader: async ({ params, deps, location }) => {
-    const section = params._splat ?? "";
+    const requestedSection = params._splat ?? "";
+    const section =
+      requestedSection === "write" ? bookAuthorSection : requestedSection;
     const chapter = /^c([a-z0-9-]+)$/.exec(section)?.[1];
     if (!chapter && !bookSections.has(section)) throw notFound();
 
@@ -20,11 +27,11 @@ export const Route = createFileRoute("/b/$book/$")({
       data: {
         slug: params.book,
         chapter,
-        draft: section === "write" ? deps.draft : undefined,
+        draft: requestedSection === bookAuthorSection ? deps.draft : undefined,
       },
     });
     if (!page || (chapter && !page.chapter)) throw notFound();
-    if (page.book.slug !== params.book) {
+    if (page.book.slug !== params.book || section !== requestedSection) {
       const path = chapter
         ? bookChapterPath(page.book.slug, chapter)
         : `${bookPath(page.book.slug)}/${section}`;

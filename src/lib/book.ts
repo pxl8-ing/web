@@ -20,8 +20,16 @@ export type BookPerspective = { id: string; text: string };
 export const bookPath = (slug: string) => `/b/${encodeURIComponent(slug)}`;
 export const bookChapterPath = (bookSlug: string, chapterSlug: string) =>
   `${bookPath(bookSlug)}/c${encodeURIComponent(chapterSlug)}/`;
-export const bookAuthorPath = (slug: string) => `${bookPath(slug)}/write`;
-export const bookSections = new Set(["write", "sign-in", "checkout/return"]);
+export const bookAuthorSection = "w";
+export const bookAuthorPath = (slug: string, draft?: string) => {
+  const path = `${bookPath(slug)}/${bookAuthorSection}`;
+  return draft ? `${path}?draft=${encodeURIComponent(draft)}` : path;
+};
+export const bookSections = new Set([
+  bookAuthorSection,
+  "sign-in",
+  "checkout/return",
+]);
 
 export const parseBookAmount = (value: string): number | null => {
   if (!/^\d+(?:\.\d{1,2})?$/.test(value.trim())) return null;

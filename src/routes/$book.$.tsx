@@ -1,10 +1,17 @@
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
-import { bookChapterPath, bookPath, bookSections } from "@/lib/book";
+import {
+  bookAuthorSection,
+  bookChapterPath,
+  bookPath,
+  bookSections,
+} from "@/lib/book";
 import { loadBookPage } from "@/lib/bookPage.functions";
 
 export const Route = createFileRoute("/$book/$")({
   loader: async ({ params, location }) => {
-    const section = params._splat ?? "";
+    const requestedSection = params._splat ?? "";
+    const section =
+      requestedSection === "write" ? bookAuthorSection : requestedSection;
     const chapter = /^c\/([a-z0-9-]+)$/.exec(section)?.[1];
     if (!chapter && !bookSections.has(section)) throw notFound();
 
