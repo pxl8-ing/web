@@ -1,4 +1,4 @@
-import { writeFile, mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { SQL } from "bun";
@@ -49,8 +49,7 @@ const downloadR2File = async (
   if (!response.ok) {
     throw new Error(`Failed to download ${key}: ${response.status}`);
   }
-  const buffer = Buffer.from(await response.arrayBuffer());
-  await writeFile(destPath, buffer);
+  await Bun.write(destPath, response);
 };
 
 const runCmd = async (cmd: string[], timeoutMs = 600_000) => {
@@ -204,10 +203,9 @@ const processJob = async (sql: InstanceType<typeof SQL>, job: JobRow) => {
 
     // Upload mixed audio
     const outputFile = Bun.file(outputPath);
-    const outputBytes = Buffer.from(await outputFile.arrayBuffer());
     const r2Key = `${crypto.randomUUID()}.m4a`;
     const r2File = r2Client.file(r2Key);
-    await r2File.write(outputBytes, { type: "audio/mp4" });
+    await r2File.write(outputFile, { type: "audio/mp4" });
 
     await sql`
       UPDATE audio_mix_jobs

@@ -12,7 +12,7 @@ type BunS3FileLike = {
     type?: string;
   }) => string;
   write: (
-    data: Buffer | Uint8Array | ArrayBuffer,
+    data: Buffer | Uint8Array | ArrayBuffer | Blob,
     options?: { type?: string },
   ) => Promise<unknown>;
 };
@@ -85,7 +85,7 @@ export const putR2Object = async ({
 }: {
   key: string;
   contentType: string;
-  body: Buffer;
+  body: Buffer | Blob;
 }) => {
   const client = getR2Client();
   const object = client.file(key);

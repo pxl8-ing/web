@@ -371,10 +371,9 @@ const run = async () => {
     const outputKey =
       args.outputKey ||
       buildR2Key(`cleaned-${Date.now().toString()}.${args.outputFormat}`);
-    const outputBytes = Buffer.from(await Bun.file(outputPath).arrayBuffer());
     await putR2Object({
       key: outputKey,
-      body: outputBytes,
+      body: Bun.file(outputPath),
       contentType: getContentTypeForOutput(args.outputFormat),
     });
 

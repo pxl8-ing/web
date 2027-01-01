@@ -4,7 +4,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import type { ChangeEvent } from "react";
+import type { ChangeEvent, KeyboardEvent } from "react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PerspectiveShare } from "@/components/PerspectiveShare";
 import { PerspectiveVideoBackground } from "@/components/PerspectiveVideoBackground";
@@ -775,6 +775,16 @@ export function WritePerspective({
   const isBackgroundUploading = backgroundUploadStatus === "uploading";
   const isSubmitDisabled =
     !hasPerspectiveText || isMutationBusy || isBackgroundUploading;
+  const handleEditorKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (
+      event.key !== "Enter" || !event.shiftKey || event.ctrlKey ||
+      event.altKey || event.metaKey || event.nativeEvent.isComposing ||
+      event.nativeEvent.keyCode === 229
+    ) return;
+
+    event.preventDefault();
+    if (!event.repeat && !isSubmitDisabled) void submitWithFeedback();
+  };
   const showNewPerspectivePlaceholder =
     !isEditingPerspective && !focus && !hasPerspectiveText;
   const submitDisabledReason = !hasPerspectiveText
@@ -927,6 +937,7 @@ export function WritePerspective({
                           suppressContentEditableWarning
                           data-editor="perspective"
                           aria-label="Edit perspective"
+                          onKeyDown={handleEditorKeyDown}
                           onInput={(e) => {
                             const text = readEditableText(e.currentTarget);
                             setPerspectiveText(text);
@@ -1045,6 +1056,8 @@ export function WritePerspective({
                   contentEditable
                   suppressContentEditableWarning
                   aria-label="New perspective"
+                  aria-multiline="true"
+                  onKeyDown={handleEditorKeyDown}
                   aria-placeholder="⊕"
                   ref={newPerspectiveRef}
                   onInput={(e) => {
@@ -1211,7 +1224,8 @@ export function WritePerspective({
                 void submitWithFeedback();
               }}
               disabled={isSubmitDisabled}
-              title={submitDisabledReason}
+              aria-keyshortcuts="Shift+Enter"
+              title={submitDisabledReason ?? "Save (Shift+Enter)"}
               data-testid="submit"
               className="inline-flex items-center justify-center p-2 border-0 outline-none dark:bg-slate-300/10 focus:dark:bg-slate-300/10 disabled:opacity-30 disabled:cursor-not-allowed"
             >
